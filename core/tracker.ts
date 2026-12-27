@@ -232,7 +232,9 @@ export class Tracker {
   /** Of the sources that should have spoken since `since`, are most of them silent too? */
   private stoppedTogether(watched: Source[], since: number, now: number) {
     const expected = watched.filter((s) => dueAt(this.profile(s, now), since, now, this.blind(s), this.zone, 1 / 3) !== undefined);
-    const members = expected.filter((s) => s.last <= since + RECENT);
+    // Close together, but never so close to now that a source which still speaks is counted.
+    const near = Math.min(RECENT, (now - since) / 2);
+    const members = expected.filter((s) => s.last <= since + near);
     if (expected.length < 3 || members.length <= expected.length / 2) return undefined;
     return { expected: expected.length, members: members.map((s) => s.name), since: Math.max(...members.map((s) => s.last)) };
   }
@@ -249,5 +251,5 @@ export class Tracker {
 /** For a job that runs once a day: how long after midnight it is expected at the latest. */
 export const dailyJob = (r: Rhythm) => (r.hours.filter(Boolean).length <= 3 ? r.by : undefined);
 
-/** Sources that stopped within this long of each other are taken to have stopped together. */
+/** Sources that stopped at most this long of each other are taken to have stopped together. */
 const RECENT = 5 * MINUTE;

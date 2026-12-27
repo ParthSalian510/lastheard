@@ -35,7 +35,7 @@ export function sentence(e: Event, timeZone: string): string {
     case "back": return `${plainName(e.name)} is speaking again, after ${lasting(e.at - e.last)}.`;
     case "collector-lost": return `Lastheard cannot read the collector ${plainName(e.collector)}. ${e.last ? `Last read ${at(e.last)}. ` : ""}Its sources are not being watched.`;
     case "collector-back": return `The collector ${plainName(e.collector)} can be read again.`;
-    case "most-quiet": return `Most sources on ${plainName(e.collector)} stopped together: ${e.silent} of the ${e.expected} that should have spoken since ${at(e.since)} have not. Check the collector or the network first.`;
+    case "most-quiet": return `Most sources on ${plainName(e.collector)} stopped together: ${e.silent} of the ${e.expected} that should have spoken since ${at(e.since).replace(/^(at|on) /, "")} have not. Check the collector or the network first.`;
     case "most-back": return `Most sources on ${plainName(e.collector)} are speaking again.`;
   }
 }

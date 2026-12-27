@@ -114,3 +114,8 @@ test("a silence that is still going on does not wear away what is normal", () =>
   const a = lab.tracker.sources.get(Tracker.id("main", "a"))!;
   assert.ok(lab.tracker.profile(a, lab.now).weekday.hours.every(Boolean));
 });
+
+test("with a limit under five minutes, sources that still speak are not blamed", () => {
+  const lab = new Lab(() => ({ limit: 3 * MINUTE, maintenance: [] })).run(HOUR, () => all).run(10 * MINUTE, () => ["b", "c", "d", "e"]);
+  assert.deepEqual(lab.types(), ["quiet a"]);
+});

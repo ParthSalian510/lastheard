@@ -1,0 +1,27 @@
+# A working example with made-up sources: docker compose up
+# Then open http://localhost:4680. After about three minutes, fw-branch-2 goes quiet.
+services:
+  lastheard:
+    build: .
+    init: true
+    restart: unless-stopped
+    ports: ["127.0.0.1:4680:4680"] # Only this computer. The page has no login.
+    volumes:
+      - ./example/lastheard.json:/etc/lastheard/lastheard.json:ro
+      - memory:/data
+  fluent-bit:
+    image: fluent/fluent-bit:5.2.2
+    command: ["/fluent-bit/bin/fluent-bit", "-c", "/fluent-bit/etc/example.yaml"]
+    restart: unless-stopped
+    volumes:
+      - ./example/fluent-bit.yaml:/fluent-bit/etc/example.yaml:ro
+    ports: ["127.0.0.1:5140:5140/udp"]
+  devices: # Pretends to be six devices that send syslog.
+    image: busybox:1.37
+    init: true
+    environment: { QUIET_AFTER: "${QUIET_AFTER:-120}" }
+    command: ["sh", "/devices.sh"]
+    volumes: ["./example/devices.sh:/devices.sh:ro"]
+    depends_on: [fluent-bit]
+volumes:
+  memory:

@@ -1,0 +1,9 @@
+{
+  "every": "5s",
+  "collectors": [{ "name": "main", "url": "http://fluent-bit:2021/metrics" }],
+  "alerts": [
+    { "type": "json", "url": "http://receiver:9000/" },
+    { "type": "email", "host": "mail", "port": 1025, "user": "lastheard", "password": "env:MAIL_PASSWORD", "from": "lastheard@example.com", "to": ["ops@example.com"] }
+  ],
+  "sources": [{ "match": "*", "limit": "20s" }]
+}

@@ -1,0 +1,16 @@
+# Added to compose.yaml by example/test.sh: somewhere for the alerts to go.
+services:
+  lastheard:
+    environment: { MAIL_PASSWORD: made-up, NODE_EXTRA_CA_CERTS: /certs/mail.crt }
+    volumes:
+      - ./example/test.json:/etc/lastheard/lastheard.json:ro
+      - ./example/certs:/certs:ro
+  receiver:
+    image: node:24-alpine
+    init: true
+    command: ["node", "-e", "require('http').createServer((q,r)=>{let b='';q.on('data',d=>b+=d).on('end',()=>{console.log('ALERT '+JSON.parse(b).text.replaceAll('\\n',' '));r.end()})}).listen(9000)"]
+  mail:
+    image: axllent/mailpit:v1.27
+    command: ["--smtp-tls-cert", "/certs/mail.crt", "--smtp-tls-key", "/certs/mail.key", "--smtp-auth-accept-any", "--smtp-require-starttls"]
+    volumes: ["./example/certs:/certs:ro"]
+    ports: ["127.0.0.1:8025:8025"]

@@ -1,0 +1,39 @@
+service:
+  flush: 1
+  log_level: warn
+
+parsers:
+  - name: syslog-simple
+    format: regex
+    regex: '^\<(?<pri>[0-9]+)\>(?<time>[^ ]* {1,2}[^ ]* [^ ]*) (?<host>[^ ]*) (?<message>.*)$'
+
+pipeline:
+  inputs:
+    - name: syslog
+      tag: logs
+      mode: udp
+      listen: 0.0.0.0
+      port: 5140
+      parser: syslog-simple
+
+  filters:
+    # Lastheard needs this filter. It counts lines for each host and changes nothing.
+    - name: log_to_metrics
+      match: logs
+      tag: lastheard
+      metric_mode: counter
+      metric_name: lines
+      metric_description: Lines from each source
+      label_field: host
+      flush_interval_sec: 5
+
+  outputs:
+    # And this output. It shows the counts to Lastheard.
+    - name: prometheus_exporter
+      match: lastheard
+      host: 0.0.0.0
+      port: 2021
+
+    # Your own outputs stay as they are. The example throws its lines away.
+    - name: 'null'
+      match: logs

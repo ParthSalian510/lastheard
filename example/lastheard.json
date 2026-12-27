@@ -1,0 +1,11 @@
+{
+  "timezone": "Asia/Kolkata",
+  "every": "5s",
+  "collectors": [
+    { "name": "main", "url": "http://fluent-bit:2021/metrics" }
+  ],
+  "alerts": [],
+  "sources": [
+    { "match": "*", "limit": "1m" }
+  ]
+}

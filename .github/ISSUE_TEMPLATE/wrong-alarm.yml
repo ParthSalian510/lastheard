@@ -1,0 +1,32 @@
+name: A false alarm, or a silence it missed
+description: Lastheard spoke up when it should not have, or stayed silent when it should have spoken.
+labels: [wrong alarm]
+body:
+  - type: markdown
+    attributes:
+      value: "This is the most useful report you can send. **Please leave out real names**, and anything from your employer or a customer."
+  - type: textarea
+    id: source
+    attributes:
+      label: What kind of source is it, and when does it normally speak?
+      description: "In words, such as: a door controller, every 15 minutes in office hours, nothing on Sundays."
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what did you expect?
+      description: If there was an alert, paste it with a made-up name.
+    validations:
+      required: true
+  - type: input
+    id: age
+    attributes:
+      label: How long had Lastheard been watching it?
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Check
+      options:
+        - label: There are no real names or addresses here.
+          required: true

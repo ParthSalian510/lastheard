@@ -1,0 +1,20 @@
+name: Something else went wrong
+description: It does not start, cannot read Fluent Bit, or an alert does not arrive.
+labels: [bug]
+body:
+  - type: textarea
+    id: happened
+    attributes:
+      label: What did you do, and what happened?
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: What does its log say?
+      description: Run "docker logs lastheard". Change every real name before you paste.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Which version of Fluent Bit?

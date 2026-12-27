@@ -66,8 +66,8 @@ export function page(tracker: Tracker, settings: Settings, now: number, extra: E
   if (extra.undelivered) notes.push(`<b>${extra.undelivered} alert${extra.undelivered > 1 ? "s" : ""} could not be sent yet.</b> Lastheard keeps trying. The reason is in its log.`);
   if (!settings.alerts.length) notes.push("No alerts are set up, so only this page shows what is quiet.");
 
-  const headline = !all.length ? "No source heard yet" : quiet.length ? `${quiet.length} of ${all.length} sources ${quiet.length === 1 ? "is" : "are"} quiet`
-    : extra.troubles.size ? "Not everything can be watched" : `All ${all.length} sources are as usual`;
+  const headline = !all.length ? "No source heard yet" : quiet.length ? `${quiet.length} of ${all.length} source${all.length === 1 ? "" : "s"} ${quiet.length === 1 ? "is" : "are"} quiet`
+    : extra.troubles.size ? "Not everything can be watched" : all.length === 1 ? "Your one source is as usual" : `All ${all.length} sources are as usual`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${quiet.length ? `(${quiet.length}) ` : ""}Lastheard</title>
 <link rel="stylesheet" href="/style.css"><script src="/refresh.js" defer></script></head>

@@ -1,0 +1,10 @@
+groups:
+  - name: log-sources
+    rules:
+      # Spoke in this hour yesterday, and has not spoken in the last hour.
+      - alert: LogSourceQuiet
+        expr: |
+          sum by (host) (increase(log_metric_counter_lines[1h] offset 1d)) > 0
+          unless sum by (host) (increase(log_metric_counter_lines[1h])) > 0
+        annotations:
+          summary: "{{ $labels.host }} has sent no logs for an hour"

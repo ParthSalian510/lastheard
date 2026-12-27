@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import net from "node:net";
 import { tmpdir } from "node:os";
@@ -210,4 +210,11 @@ test("the whole service: a source goes quiet, one alert arrives, then one more w
   clearInterval(talk);
   await app.stop();
   collector.close(); receiver.close();
+});
+
+test("the settings in the README and the example are valid", () => {
+  const file = (name: string) => readFileSync(new URL(`../${name}`, import.meta.url), "utf8");
+  const shown = /```json\n([\s\S]*?)```/.exec(file("README.md"))![1]!;
+  assert.equal(readSettings(shown, { SLACK_URL: "https://example.com/hook" }).alerts.length, 1);
+  assert.equal(readSettings(file("example/lastheard.json")).choice("web01").limit, MINUTE);
 });

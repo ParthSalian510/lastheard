@@ -49,5 +49,8 @@ store.save(tracker, now, []);
 // The replay saves only the newest hour of each source, so write the older ones too.
 store.saveHours(tracker);
 store.close();
-setInterval(() => { for (const [name, , , quietFor] of sources) if (!quietFor && rnd() < 0.3) counts.set(name, (counts.get(name) ?? 0) + 1); }, 5000);
+setInterval(() => {
+  const h = localHour(settings.zone, Date.now());
+  for (const [name, habit, , quietFor] of sources) if (!quietFor && rnd() < habit(h.hour, settings.zone.weekend(h.day)) / 3) counts.set(name, (counts.get(name) ?? 0) + 1);
+}, 5000);
 start(settings, path, Number(process.env.PORT ?? 4680), "127.0.0.1");

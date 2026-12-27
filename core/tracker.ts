@@ -251,5 +251,5 @@ export class Tracker {
 /** For a job that runs once a day: how long after midnight it is expected at the latest. */
 export const dailyJob = (r: Rhythm) => (r.hours.filter(Boolean).length <= 3 ? r.by : undefined);
 
-/** Sources that stopped at most this long of each other are taken to have stopped together. */
+/** Sources that stopped within this long of each other are taken to have stopped together. */
 const RECENT = 5 * MINUTE;

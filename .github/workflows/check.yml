@@ -38,3 +38,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: bash example/test.sh
+  prometheus:
+    name: The Prometheus rule in the README
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker run --rm -v "$PWD/example/prometheus:/rules:ro" -w /rules --entrypoint promtool prom/prometheus:v3.5.0 test rules rules.test.yml

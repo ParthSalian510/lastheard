@@ -8,7 +8,7 @@ export const START = Date.UTC(2026, 0, 5);
 // Two Wednesdays: office machines stay off, nobody told the tool.
 export const HOLIDAYS = [23, 44];
 
-export type Kind = "always on" | "office" | "nightly backup" | "quiet weekends" | "scheduled" | "irregular";
+export type Kind = "always on" | "office" | "nightly backup" | "quiet weekends" | "scheduled" | "irregular" | "weekly";
 export type Outage = { from: number; to: number; missed: number };
 /** `heard` holds the minutes (from the start) in which the source spoke. */
 export type MadeUp = { name: string; kind: Kind; collector: string; heard: number[]; outages: Outage[] };
@@ -90,10 +90,23 @@ export function makeWorld(seed: number): MadeUp[] {
       return out;
     },
     irregular: () => speak(0, LENGTH, ((m) => () => m)(between(2, 20) * HOUR)),
+    // A job on one day of the week, such as a full backup on Sundays at 03:00.
+    weekly: () => {
+      const day = Math.floor(rnd() * 7);
+      const at = between(0.3, 6);
+      const out: number[] = [];
+      for (let w = 0; w < WEEKS; w++) {
+        const from = (w * 7 + day) * DAY + (at + Math.abs(bell()) * 0.2) * HOUR;
+        out.push(...speak(from, from + between(10, 45) * MINUTE, () => 2 * MINUTE));
+      }
+      return out;
+    },
   };
 
   const amounts: [Kind, number][] = [
     ["always on", 70], ["office", 50], ["nightly backup", 25], ["quiet weekends", 20], ["scheduled", 20], ["irregular", 15],
+    // Last, so that the sources above stay as they were.
+    ["weekly", 10],
   ];
   const all: MadeUp[] = [];
   for (const [kind, amount] of amounts) for (let i = 0; i < amount; i++) {
@@ -104,7 +117,9 @@ export function makeWorld(seed: number): MadeUp[] {
     // About half break once, after their first ten days.
     if (rnd() < 0.5) {
       const from = between(joins + 10 * DAY, LENGTH - 5 * DAY);
-      const to = from + Math.exp(between(Math.log(2 * HOUR), Math.log(4 * DAY)));
+      // A weekly job misses nothing in most short outages, so it breaks for one to two weeks.
+      const [shortest, longest] = kind === "weekly" ? [7 * DAY, 14 * DAY] : [2 * HOUR, 4 * DAY];
+      const to = from + Math.exp(between(Math.log(shortest), Math.log(longest)));
       const missed = times.filter((t) => t >= from && t < to).length;
       if (missed > 0) {
         outages.push({ from, to, missed });

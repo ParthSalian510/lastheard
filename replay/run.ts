@@ -78,7 +78,7 @@ if (!isMainThread) {
 function report(results: Score[][]) {
   const totals = new Map(rules.map(([name], i) => [name, results.map((r) => r[i]!)]));
   const sum = (v: number[]) => v.reduce((a, b) => a + b, 0);
-  console.log(`${seeds.length} made-up networks (seeds ${seeds.join(", ")}), 200 sources each, ${WEEKS} weeks\n`);
+  console.log(`${seeds.length} made-up networks (seeds ${seeds.join(", ")}), 210 sources each, ${WEEKS} weeks\n`);
   console.log("| Rule | Outages found | Middle wait | False alarms per week, per network |\n| --- | --- | --- | --- |");
   for (const [name, s] of totals) {
     const found = sum(s.map((x) => x.found));
@@ -86,7 +86,7 @@ function report(results: Score[][]) {
     console.log(`| ${name} | ${found} of ${of} (${Math.round((100 * found) / of)}%) | ${time(median(s.flatMap((x) => x.waits)))} | ${(sum(s.map((x) => x.falseAlarms)) / seeds.length / WEEKS).toFixed(1)} |`);
   }
   console.log("\n| Lastheard, by kind of source | Outages found | False alarms, all networks |\n| --- | --- | --- |");
-  for (const k of ["always on", "office", "nightly backup", "quiet weekends", "scheduled", "irregular"] as Kind[]) {
+  for (const k of ["always on", "office", "nightly backup", "quiet weekends", "scheduled", "irregular", "weekly"] as Kind[]) {
     const v = totals.get("Lastheard")!.map((s) => s.byKind.get(k));
     console.log(`| ${k} | ${sum(v.map((x) => x?.found ?? 0))} of ${sum(v.map((x) => x?.outages ?? 0))} | ${sum(v.map((x) => x?.false ?? 0))} |`);
   }

@@ -115,18 +115,19 @@ It reports a silence that is three times that pause, counted in normal hours onl
 
 ## Can you trust it?
 
-**The made-up weeks.** `npm run replay` plays eight weeks of 200 made-up sources, five times over, with 427 planted outages. I wrote down the pass mark before the first run and tuned the rule on other networks than these.
+**The made-up weeks.** `npm run replay` plays eight weeks of 210 made-up sources, five times over, with 456 planted outages. I wrote down the pass mark before the first run and tuned the rule on other networks than these.
 
 | Rule | Outages found | Middle wait | False alarms per week, per network |
 | --- | --- | --- | --- |
-| Lastheard | 339 of 427 (79%) | 2.3 h | 28.7 |
-| Plain: 1 hour of silence | 308 of 427 (72%) | 57 min | 1553.0 |
-| Plain: 24 hours of silence | 180 of 427 (42%) | 23.8 h | 93.0 |
+| Lastheard | 339 of 456 (74%) | 2.3 h | 32.7 |
+| Plain: 1 hour of silence | 308 of 456 (68%) | 57 min | 1561.7 |
+| Plain: 24 hours of silence | 184 of 456 (40%) | 23.8 h | 101.4 |
 
 Look at where it is weak too:
 
 - **It found none of the 26 outages in irregular sources**, the ones that speak at random every few hours. Give those a `limit`.
-- 61% of the false alarms came on two public holidays that it was not told about. Add those days as `maintenance`. Most of the others came from people's computers that stayed off for a day, and from servers that are nearly silent at weekends. `ignore` or a `limit` helps there.
+- **It found none of the 29 outages in weekly jobs**, such as a backup on Sundays, and raised 159 false alarms about them over the five networks. Give those a `limit`, such as `8d`.
+- 54% of the false alarms came on two public holidays that it was not told about. Add those days as `maintenance`. Most of the others came from people's computers that stayed off for a day, and from servers that are nearly silent at weekends. `ignore` or a `limit` helps there.
 
 These weeks contain only the patterns I thought of. They are not real networks, and yours will differ.
 
